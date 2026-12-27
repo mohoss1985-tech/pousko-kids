@@ -1,8 +1,8 @@
 # Pousko Kids
 
-Calm, human-reviewed educational cartoons for children aged 3 to 6, in French, English and Arabic.
+Gentle garden stories, songs and games for children aged 3 to 6. English first, then French.
 
+- Website: https://mohoss1985-tech.github.io/pousko-kids/
 - YouTube: https://www.youtube.com/@pouskokids
-- This repository hosts the landing page (`index.html`, a single static page in FR/EN/AR, no cookies, no trackers).
 
-Pousko comes from the French word "pousse" (a young sprout): the mascot is a little sprout that grows together with the children. Pousse, joue, découvre !
+The site is one static page, with no cookies and no trackers. Pousko comes from the French word "pousse", a young sprout.
