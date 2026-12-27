@@ -11,7 +11,7 @@ if (root.classList.contains('live')) {
 }
 
 async function start() {
-  const { THREE, makeRenderer, addKeyLight } = await import('./painted.js'), { CAST } = await import('./cast.js'), { makeGarden, makeProp } = await import('./world.js');
+  const { THREE, makeRenderer, addKeyLight } = await import('./painted.js'), { CAST } = await import('./cast.js'), { makeGarden, makeProp } = await import('./world.js?v=7');
   const small = innerWidth < 760, tallStart = innerWidth < innerHeight, stage = $('#stage'), canvas = $('#garden'), words = [...document.querySelectorAll('.words span')];
   const R = makeRenderer(16, 16, { canvas, shadow: small ? 1024 : 2048 }), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, .1, 200);
   const garden = makeGarden({ time: 'day', shadows: small ? 1024 : 2048 }); scene.add(garden); await rest();
