@@ -34,8 +34,10 @@ export function brushTexture() {
 export const LIGHT = {
   uL: { value: V(-.5, .75, .62).normalize() }, uRimDir: { value: V(.85, .35, -.25).normalize() },
   uWarm: { value: col('#fff0b8') }, uCool: { value: col('#6a4a9a') }, uRim: { value: col('#ffe0a0') },
-  uTint: { value: col('#ffffff') }, uFog: { value: col('#a9dcec') }, uFogR: { value: new THREE.Vector2(14, 60) }, uKey: { value: 0 },
+  uTint: { value: col('#ffffff') }, uFog: { value: col('#a9dcec') }, uFogR: { value: new THREE.Vector2(14, 60) }, uKey: { value: 0 }, uWind: { value: new THREE.Vector4(0, 0, .5, 0) },
 };
+/** wind: a = quick phase, b = slow phase (radians), k = strength 0..1. Things painted with { wind } bend with their height. */
+export const setWind = (a, b, k = .5) => LIGHT.uWind.value.set(a, b, k, 0);
 export function setMood(m) {
   const L = LIGHT; if (m.light) L.uL.value.set(...m.light).normalize(); if (m.rimDir) L.uRimDir.value.set(...m.rimDir).normalize();
   for (const [k, u] of [['warm', 'uWarm'], ['cool', 'uCool'], ['rim', 'uRim'], ['tint', 'uTint'], ['fog', 'uFog']]) if (m[k]) L[u].value.set(m[k]);
@@ -48,7 +50,7 @@ const PAT = { knit: 1, cord: 2, leaf: 3, weave: 4, bark: 5, stripes: 6, rib: 7, 
 export function paint(hex, o = {}) {
   const base = col(hex), cool = LIGHT.uCool, D = {};
   if (o.pattern) D.PATTERN = PAT[o.pattern];
-  if (o.decal) D.DECAL = ''; if (o.map) D.USEMAP = ''; if (o.rest) D.RESTPOS = ''; if (o.vcol) D.VCOL = '';
+  if (o.decal) D.DECAL = ''; if (o.map) D.USEMAP = ''; if (o.rest) D.RESTPOS = ''; if (o.vcol) D.VCOL = ''; if (o.wind) D.WIND = '';
   if (o.shadow !== false) D.SHADOWS = '';
   const mix = (a, b, t) => a.clone().lerp(b, t);
   const shade = o.shade ? col(o.shade) : mix(base.clone().multiply(col('#b79cc8')), col('#5b3f86'), .10);
@@ -61,12 +63,12 @@ export function paint(hex, o = {}) {
       uBase: { value: base }, uShade: { value: shade }, uDeep: { value: deep }, uLight: { value: light }, uPcol: { value: col(o.pcol ?? shade) },
       uBrush: { value: brushTexture() }, uP: { value: new THREE.Vector4(o.facet ?? .34, o.scale ?? .55, o.rim ?? .75, o.pscale ?? 1) },
       uGlow: { value: o.glow ?? 0 }, uFogK: { value: o.fog ?? 1 }, uBias: { value: o.bias ?? 0 },
-      uDecal: { value: o.decal ?? null }, uDecalM: { value: o.decalM ?? new THREE.Matrix4() }, uMap: { value: o.map ?? null }, uOpacity: { value: 1 },
+      uDecal: { value: o.decal ?? null }, uDecalM: { value: o.decalM ?? new THREE.Matrix4() }, uMap: { value: o.map ?? null }, uOpacity: { value: 1 }, uWK: { value: o.wind ?? 0 },
     },
     vertexShader: `
       #include <common>
       #include <shadowmap_pars_vertex>
-      varying vec3 vO, vON, vN, vW; varying vec2 vUv2; varying vec3 vC;
+      varying vec3 vO, vON, vN, vW; varying vec2 vUv2; varying vec3 vC; uniform vec4 uWind; uniform float uWK;
       #ifdef RESTPOS
       attribute vec3 rest;
       #endif
@@ -90,6 +92,9 @@ export function paint(hex, o = {}) {
         vO=transformed;
         #endif
         vON=objectNormal;
+        #ifdef WIND
+        float wy=max(transformed.y,0.), wx=transformed.x, wz=transformed.z; float wg=.25+.55*sin(uWind.y-wx*.45)+.55*sin(uWind.x-wx*1.1+wz*.6)+.14*sin(uWind.x*2.+wx*4.3+wz*3.); transformed.x+=uWK*uWind.z*wy*wg; transformed.y-=uWK*uWK*uWind.z*wy*wg*wg*.35;
+        #endif
         vec4 worldPosition=modelMatrix*vec4(transformed,1.); vW=worldPosition.xyz;
         vN=normalize(transpose(inverse(mat3(modelMatrix)))*objectNormal);
         vec3 transformedNormal=normalMatrix*objectNormal;

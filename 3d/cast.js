@@ -1,5 +1,5 @@
 // cast.js - Pousko, Coco, Sami, Lina. Original designs for Pousko Kids.
-import { THREE, V, S, sdf, paint, mesh, Sweep, leafGeo, tubeGeo, round, leafW, col } from './painted.js';
+import { THREE, V, S, sdf, paint, mesh, Sweep, leafGeo, tubeGeo, round, leafW, col } from './painted.js?v=9';
 const { sin, cos, PI, abs, max, min } = Math, cl = (x, a = 0, b = 1) => min(b, max(a, x)), TAU = PI * 2;
 const ease = x => { x = cl(x); return x * x * (3 - 2 * x); };
 
@@ -66,7 +66,7 @@ export function makePousko() {
     wave: t => ({ a: [[-.55, .24, .1], [.66 + sin(t * 8) * .09, .96 + cos(t * 8) * .03, .12]], pole: [[-.5, .2, .1], [.7, -.35, .1]], r: [0, 0, .05 + sin(t * 4) * .02], m: .5, brow: .03, leaf: .06 + sin(t * 8) * .03 }),
     point: t => ({ a: [[-.55, .24, .1], [.86, .66 + sin(t * 3) * .015, .16]], pole: [[-.5, .2, .1], [.2, .25, .1]], r: [0, .16, -.05], look: [.85, .15], brow: .03, sway: -.06 }),
     jump: t => { const [h, s] = hop(t); return { y: h * .42, sq: s * .14, a: [[-.60, .5 + h * .42, .08], [.60, .5 + h * .42, .08]], pole: [[-.6, -.2, .1], [.6, -.2, .1]], leaf: .1 - h * .35 + s * .1, f: [[-.18, -.0 + h * .03, .02, h * .5], [.18, h * .03, .02, h * .5]], m: .8, brow: .04 }; },
-    stretch: t => { const k = .5 + .5 * sin(t * 1.6 - 1); return { sq: .06 + .08 * k, a: [[-.40 - .05 * k, 1.02 + .06 * k, .06], [.40 + .05 * k, 1.02 + .06 * k, .06]], pole: [[-.8, -.1, 0], [.8, -.1, 0]], leaf: .25 * k, smile: true, open: 0, brow: .03 }; },
+    stretch: t => { const k = .5 + .5 * sin(t * 1.6 - 1); return { sq: .06 + .08 * k, a: [[-.40 - .05 * k, 1.02 + .06 * k, .06], [.40 + .05 * k, 1.02 + .06 * k, .06]], pole: [[-.8, -.1, 0], [.8, -.1, 0]], leaf: .25 * k, m: .75, brow: .045 }; },
     sit: t => ({ by: -.085, sq: -.05 + sin(t * 2.2) * .01, f: [[-.24, .02, .34, -1.05], [.24, .02, .34, -1.05]], a: [[-.47, .13, .22], [.47, .13, .22]], look: [sin(t * .6) * .3, .1] }),
     sleep: t => ({ by: -.085, sq: -.06 + sin(t * 1.4) * .02, r: [.04, 0, .11], f: [[-.24, .02, .34, -1.05], [.24, .02, .34, -1.05]], a: [[-.42, .24, .28], [.40, .15, .28]], leaf: -.55 + sin(t * 1.4) * .04, open: 0, mouth: 'sleep', brow: -.01 }),
     happy: t => ({ y: abs(sin(t * 5)) * .06, sq: sin(t * 10) * .02, r: [0, 0, sin(t * 5) * .06], a: [[-.60, .82, .1], [.60, .82, .1]], pole: [[-.6, -.4, .1], [.6, -.4, .1]], leaf: .12, open: 0, smile: true, m: .8, brow: .04 }),
@@ -222,10 +222,10 @@ function makeKid(c) {
     wave: t => ({ hip: [-.018, .60 + sin(t * 2) * .004, 0], f: [[-.115, 0, .0, 0, -.18], [.135, 0, .03, 0, .42]], a: [[-.335, .015, .05], [(lina ? .53 : .46) + sin(t * 8) * .055, lina ? .66 : .70, .13]], pole: [[-.4, 0, -1], [1, -.75, -.1]], palm: [[1, 0, -.25], [-.1, 0, 1]], hk: ['rest', 'open'], r: [0, 0, .04], hd: [0, 0, .09 + sin(t * 4) * .02], m: .55, brow: .012, sw: sin(t * 8) * .05 }),
     point: t => ({ a: [[-.27, .10, .13], [.60, .44 + sin(t * 3) * .01, .20]], pole: [[-1, .1, -.5], [.2, -1, -.3]], palm: [[1, -.2, -.6], [0, -1, .3]], hk: ['rest', 'point'], r: [0, .14, -.03], hd: [0, .22, -.04], look: [.75, .1], brow: .014, m: .3 }),
     jump: t => { const [h, s] = hop(t), k = h; return { y: h * .34, hip: [0, .60 + min(s, 0) * .16, 0], a: [[-.40 - .13 * k, .16 + .50 * k, .12], [.40 + .13 * k, .16 + .50 * k, .12]], pole: [[-1, -.6, -.2], [1, -.6, -.2]], palm: [[.3, 0, 1], [-.3, 0, 1]], hk: ['open', 'open'], f: [[-.14, k * .10, -.10 * k, k * .55, -.18], [.14, k * .17, -.02 * k, k * .35, .18]], m: .85, brow: .02, sw: .22 * k, hd: [-.05, 0, 0] }; },
-    stretch: t => { const k = .5 + .5 * sin(t * 1.5 - 1); return { hip: [0, .605 + .008 * k, 0], r: [-.04 * k, 0, .03 * sin(t * .8)], a: [[-.555 + .02 * k, .60 + .05 * k, .04], [.555 - .02 * k, .60 + .05 * k, .04]], pole: [[-1, -.4, 0], [1, -.4, 0]], palm: [[0, .3, 1], [0, .3, 1]], hk: ['open', 'open'], hd: [-.10 * k, 0, 0], open: 0, smile: true, brow: .015 }; },
+    stretch: t => { const k = .5 + .5 * sin(t * 1.5 - 1); return { hip: [0, .605 + .008 * k, 0], r: [-.04 * k, 0, .03 * sin(t * .8)], a: [[-.555 + .02 * k, .60 + .05 * k, .04], [.555 - .02 * k, .60 + .05 * k, .04]], pole: [[-1, -.4, 0], [1, -.4, 0]], palm: [[0, .3, 1], [0, .3, 1]], hk: ['open', 'open'], hd: [-.10 * k, 0, 0], m: .7, brow: .028 }; },
     sit: t => ({ sit: 1, hip: [0, lowSit, -.10], r: [-.05, 0, sin(t) * .012], a: [[-.225, .055, .30], [.225, .055, .30]], pole: [[-1, -.1, -.2], [1, -.1, -.2]], palm: [[.2, -1, 0], [-.2, -1, 0]], f: [[-.165, .085, .46, -1.15, -.25], [.165, .085, .46, -1.15, .25]], kn: [[-.2, 1, 0], [.2, 1, 0]], look: [sin(t * .6) * .3, .05] }),
     sleep: t => ({ sit: 1, hip: [0, lowSit, -.10], r: [.10 + sin(t * 1.4) * .012, 0, .05], hd: [.10 + sin(t * 1.4) * .02, 0, .22], a: [[-.10, .10, .335], [.10, .10, .335]], pole: [[-1, -.1, -.1], [1, -.1, -.1]], palm: [[.3, -1, .1], [-.3, -1, .1]], f: [[-.165, .085, .46, -1.15, -.25], [.165, .085, .46, -1.15, .25]], kn: [[-.2, 1, 0], [.2, 1, 0]], open: 0, mouth: 'sleep', brow: -.012 }),
-    happy: t => { const k = abs(sin(t * 5)); return { y: k * .035, r: [0, 0, sin(t * 5) * .035], a: [[-.050 - .10 * k, .25, .27], [.050 + .10 * k, .25, .27]], fd: [[.1, 1, .35], [-.1, 1, .35]], pole: [[-1, -.7, 0], [1, -.7, 0]], palm: [[1, 0, .1], [-1, 0, .1]], hk: ['open', 'open'], open: 0, smile: true, m: .85, brow: .02, sw: sin(t * 5) * .10, hd: [-.03, 0, sin(t * 5) * .06] }; },
+    happy: t => { const k = abs(sin(t * 5)); return { y: k * .035, r: [0, 0, sin(t * 5) * .035], a: [[-.050 - .10 * k, .25, .27], [.050 + .10 * k, .25, .27]], fd: [[.1, 1, .35], [-.1, 1, .35]], pole: [[-1, -.7, 0], [1, -.7, 0]], palm: [[1, 0, .1], [-1, 0, .1]], hk: ['open', 'open'], m: .95, brow: .032, sw: sin(t * 5) * .10, hd: [-.03, 0, sin(t * 5) * .06] }; },
   };
   poses.sad = t => ({ look: [0, -.6], mouth: 'sad', hd: [.12, 0, .03], brow: -.005, bsad: 1 });
   const bone = (a, w, L, pole) => { const d = w.clone().sub(a), l = d.length(); if (l > L * .995) { w = a.clone().addScaledVector(d, L * .995 / l); d.copy(w).sub(a); } const D = d.clone().normalize(), p = V(...pole); p.addScaledVector(D, -p.dot(D)).normalize(); const e = a.clone().add(w).multiplyScalar(.5).addScaledVector(p, Math.sqrt(max(L * L - d.lengthSq(), 0)) / 2 * .82); const c = e.clone().multiplyScalar(2).sub(a.clone().add(w).multiplyScalar(.5)); // rounded elbow: polyline a-e-w softened
@@ -241,12 +241,12 @@ function makeKid(c) {
     const open = P.open * (1 - bl), m = T > .02 ? T : P.m, sm = P.smile;
     face.draw([open, ...P.look, m, P.brow].map(v => v.toFixed(2)).join() + P.mouth + sm + P.bsad + (T > .02), q => {
       for (const k of [-1, 1]) {
-        cheek(q, k * .212, -.135, .056, '236,92,78', .55);
-        eye(q, k * .130, -.030, .063, .083, { open, look: P.look, iris: '#7a4426', ink: '#35202a', smile: sm, side: k, lash: lina ? 1 : 0, ir: .86 });
-        const by = .100 + P.brow, bs = P.bsad ? 1 : 0; curve(q, lina ? .016 : .022, '#4e2c2c', k * .078, by + bs * .028, k * .125, by + .028, k * .186, by - .004 - bs * .018);
+        cheek(q, k * .226, -.158, .056, '236,92,78', .62);
+        eye(q, k * .138, -.028, .080, .102, { open, look: P.look, iris: lina ? '#8a4a22' : '#7a4426', ink: '#2c1822', smile: sm, side: k, lash: lina ? 1 : 0, ir: .85, rimLine: 'rgba(110,56,44,.75)' });
+        const by = .106 + P.brow * 1.25, bs = P.bsad ? 1 : 0; curve(q, lina ? .021 : .028, '#3f2222', k * .082, by + bs * .028, k * .134, by + .034, k * .200, by - .006 - bs * .018);
       }
-      curve(q, .010, 'rgba(176,92,70,.75)', -.026, -.118, 0, -.133, .026, -.118);
-      mouth(q, 0, -.200, lina ? .070 : .080, T > .02 ? 'talk' : P.mouth, P.mouth === 'smile' || T > .02 ? m : 0, { ink: '#7c3038', lw: .013 });
+      curve(q, .012, 'rgba(166,82,62,.85)', -.026, -.136, 0, -.152, .026, -.136);
+      mouth(q, 0, -.212, lina ? .092 : .100, T > .02 ? 'talk' : P.mouth, P.mouth === 'smile' || T > .02 ? m : 0, { ink: '#6a2230', lw: .018 });
       if (!lina) for (const [x, y] of [[-.185, -.075], [-.215, -.088], [-.158, -.092], [.185, -.075], [.215, -.088], [.158, -.092]]) { q.fillStyle = 'rgba(176,96,62,.5)'; E(q, x, y, .006, .0055); q.fill(); }
     });
   };
