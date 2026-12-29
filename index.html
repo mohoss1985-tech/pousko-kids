@@ -216,17 +216,19 @@ dialog::backdrop{background:#2b1238cc}
 
 <script>
 (()=>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],walks=document.documentElement.classList.contains('walks');
-const stops=$$('.stop'),N=stops.length-1,SEG=1.55,HOLD=.34,walk=$('.walk'),track=$('#track'),W=$('#walker'),wi=W.querySelector('img'),lis=$$('.dock li'),next=$('.next');
-let vw,h,gap,spots,gw,hw,cur=-1,raf=0;
-walk.style.setProperty('--len',N*SEG+1);
+const stops=$$('.stop'),N=stops.length-1,phone=matchMedia('(pointer:coarse)').matches,SEG=phone?1.9:1.55,CAP=phone?.5:.95,HOLD=.34,walk=$('.walk'),track=$('#track'),W=$('#walker'),wi=W.querySelector('img'),lis=$$('.dock li'),next=$('.next');
+let vw,h,gap,spots,gw,hw,cur=-1,raf=0,shown=-1,vel=0,last=0,touch=0,idle=0;
+walk.style.setProperty('--len',N*SEG+1);[...document.images].forEach(i=>i.decode&&i.decode().catch(()=>{}));
 const leaves=walks?[...Array(6)].map((_,i)=>{const e=new Image;e.src='img/leaf.webp';e.alt='';e.className='leaf';e.style.position='absolute';$('#leaves').append(e);return{e,a:i*.61%1,b:i*.37%1,s:.6+(i%3)*.28}}):[];
 const size=()=>{vw=document.documentElement.clientWidth;h=$('.garden').offsetHeight;gap=walks?stops[1].offsetLeft:0;gw=$('#ground img').offsetWidth-1;hw=$('#hills').offsetWidth;
  spots=stops.map((s,i)=>{const b=s.querySelector('.pk'),c=s.querySelector('.cast');return{x:c.offsetLeft+b.offsetLeft,y:c.offsetTop+b.offsetTop,w:b.offsetWidth}});W.style.width=spots[0].w+'px';draw()};
 const ease=t=>t*t*(3-2*t),mix=(a,b,t)=>a+(b-a)*t;
 const segH=()=>walks?h*SEG:h;
-function draw(){raf=0;const q=Math.min(N,Math.max(0,scrollY/segH())),i=Math.min(N-1,Math.floor(q)),f=q-i,near=Math.round(q);
+function draw(now){raf=0;const q=Math.min(N,Math.max(0,scrollY/segH())),i=Math.min(N-1,Math.floor(q)),f=q-i,goal=walks?i+ease(Math.min(1,Math.max(0,(f-HOLD/2)/(1-HOLD)))):Math.round(q);
+ if(shown<0||!walks)shown=goal;else if(now){const dt=Math.min(.034,last?(now-last)/1000:.016),d=goal-shown,cap=Math.max(CAP,Math.abs(d)*.45),want=Math.max(-cap,Math.min(cap,d*4));vel+=(want-vel)*Math.min(1,dt*9);shown+=vel*dt;if(Math.abs(goal-shown)<.0015&&Math.abs(vel)<.02){shown=goal;vel=0;last=0}else{last=now;raf=requestAnimationFrame(draw)}}
+ shown=Math.min(N,Math.max(0,shown));const p=shown,near=Math.round(p);
  if(near!==cur){cur=near;stops.forEach((s,k)=>s.classList.toggle('on',k===near));lis.forEach((l,k)=>{l.classList.toggle('on',k<=near);l.firstElementChild.setAttribute('aria-current',k===near)});next.firstElementChild.textContent=near===N?'All videos':'Walk on'}
- const p=walks?i+ease(Math.min(1,Math.max(0,(f-HOLD/2)/(1-HOLD)))):near,noon=ease(Math.min(1,p/N));
+ const noon=ease(Math.min(1,p/N));
  $('#dawn').style.opacity=1-noon;$('#warm').style.opacity=1-noon;
  $('#sun').style.transform=`translate(${mix(vw*.1,vw*.5,p/N)-h*.15}px,${mix(h*.16,-h*.04,noon)}px)`;
  const X=walks?p*gap:0;
@@ -236,13 +238,15 @@ function draw(){raf=0;const q=Math.min(N,Math.max(0,scrollY/segH())),i=Math.min(
  $('#ground').style.transform=`translateX(${-(X%(gw*2))}px)`;
  if(!walks)return;
  track.style.transform=`translateX(${-X}px)`;
- const k=Math.min(N-1,Math.floor(p)),t=p-k,a=spots[k],b=spots[k+1],steps=Math.max(3,Math.round(gap/(a.w*1.5))),ph=t*steps%1,air=t>0&&t<1?Math.sin(ph*Math.PI):0,sq=t>0&&t<1?1-air:0;
+ const k=Math.min(N-1,Math.floor(p)),t=p-k,a=spots[k],b=spots[k+1],steps=Math.max(2,Math.round(gap/(a.w*(phone?2.6:1.9)))),ph=t*steps%1,air=t>0&&t<1?Math.sin(ph*Math.PI):0,sq=t>0&&t<1?1-air:0;
  W.style.transform=`translate(${mix(a.x,b.x,t)}px,${mix(a.y,b.y,t)}px)`;
- wi.style.transform=`translateY(${-air*a.w*.2}px) rotate(${air*4}deg) scale(${1+.05*sq*sq},${1-.06*sq*sq})`;W.firstElementChild.style.opacity=.26-.12*air;
+ wi.style.transform=`translateY(${-air*a.w*(phone?.3:.24)}px) rotate(${air*4}deg) scale(${1+.05*sq*sq},${1-.06*sq*sq})`;W.firstElementChild.style.opacity=.26-.12*air;
  const r=(p-1.15)/1.7;for(const l of leaves){const z=r*1.5-l.a*.5;l.e.style.visibility=z>0&&z<1?'visible':'hidden';l.e.style.transform=`translate(${mix(-90,vw+90,z)}px,${h*(.1+.2*l.b)+Math.sin(z*9+l.a*6)*h*.05}px) rotate(${z*420+l.a*300}deg) scale(${l.s})`}}
 const ask=()=>raf||(raf=requestAnimationFrame(draw)),go=i=>scrollTo({top:i*segH(),behavior:walks?'smooth':'auto'});
-addEventListener('scroll',ask,{passive:true});addEventListener('resize',size);size();document.fonts.ready.then(size);
-lis.forEach((l,i)=>l.firstElementChild.onclick=()=>go(i));next.onclick=()=>cur===N?location.assign('videos.html?lang=en'):go(cur+1);
+const settle=()=>{if(!phone||!walks||touch)return;const q=scrollY/segH(),k=Math.round(q);if(q<N&&Math.abs(q-k)>.004)scrollTo({top:k*segH(),behavior:'auto'})}; // a walk always ends at a stop, never in mid-air
+addEventListener('scroll',()=>{ask();clearTimeout(idle);idle=setTimeout(settle,170)},{passive:true});
+addEventListener('touchstart',()=>{touch=1;clearTimeout(idle)},{passive:true});for(const e of['touchend','touchcancel'])addEventListener(e,()=>{touch=0;clearTimeout(idle);idle=setTimeout(settle,170)},{passive:true});addEventListener('resize',size);size();document.fonts.ready.then(size);
+lis.forEach((l,i)=>l.firstElementChild.onclick=()=>go(i));next.onclick=()=>cur===N?location.assign('videos.html?lang=en'):go(Math.min(N,Math.round(scrollY/segH())+1));
 track.addEventListener('focusin',e=>{const i=stops.indexOf(e.target.closest('.stop'));if(i!==cur&&i>=0&&e.target.matches(':focus-visible'))scrollTo({top:i*segH(),behavior:'auto'})});
 const d=$('#dlg'),box=d.querySelector('.film');
 document.addEventListener('click',e=>{const a=e.target.closest('[data-v]');if(!a||e.metaKey||e.ctrlKey||!d.showModal)return;e.preventDefault();const f=document.createElement('iframe');f.src=`https://www.youtube-nocookie.com/embed/${a.dataset.v}?autoplay=1&rel=0&playsinline=1`;f.allow='autoplay; encrypted-media; fullscreen';f.title=a.dataset.t;box.replaceChildren(f);d.setAttribute('aria-label',a.dataset.t);d.querySelector('a').href=a.href;d.showModal()});
